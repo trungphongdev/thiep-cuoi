@@ -137,7 +137,7 @@ window.WEDDING = {
    * endpoint: URL Web App của Google Apps Script (xem README.md, mục "Kết nối Google Sheet").
    * Để trống "" thì thiệp chạy ở CHẾ ĐỘ THỬ: dữ liệu chỉ lưu trên trình duyệt của người gửi. */
   rsvp: {
-    endpoint: "",
+    endpoint: "https://script.google.com/macros/s/AKfycbyWVmFnSQ_Uosoj9nqlIdzp41pimxqfIYNMqBjSZcFy27t0LhaMVWny5a3eSukPrAc2EA/exec",
     deadline: "", // vd "10/01/2027" – hiện dòng "Vui lòng xác nhận trước ngày ..."
   },
 

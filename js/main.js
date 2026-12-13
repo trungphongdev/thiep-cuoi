@@ -301,7 +301,7 @@
         <div class="gift${i === 0 ? " is-open" : ""}">
           <button class="gift__head" type="button" aria-expanded="${i === 0}">${esc(a.side)}${ICON.chevron}</button>
           <div class="gift__body"><div class="gift__inner"><div class="gift__content">
-            <div class="gift__qr">${qr ? `<img src="${esc(qr)}" alt="Mã QR chuyển khoản ${esc(a.side)}" loading="lazy" />` : "Mã QR"}</div>
+            ${g.showQR === false ? "" : `<div class="gift__qr">${qr ? `<img src="${esc(qr)}" alt="Mã QR chuyển khoản ${esc(a.side)}" loading="lazy" />` : "Mã QR"}</div>`}
             <p class="gift__owner">${esc(a.owner)}</p>
             <p class="gift__bank">${esc(a.bank)}</p>
             <span class="gift__num">${esc(a.number)}<button class="gift__copy" type="button" data-copy="${esc(a.number)}">Sao chép</button></span>

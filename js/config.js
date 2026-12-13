@@ -71,7 +71,7 @@ window.WEDDING = {
    * Ai để phone: "" thì không hiện. zalo: true để có thêm nút nhắn Zalo. */
   contacts: [
     { label: "Chú rể", name: "Minh Quân", phone: "0344398632", zalo: true },
-    { label: "Cô dâu", name: "Ngọc Anh", phone: "", zalo: true },
+    { label: "Cô dâu", name: "Ngọc Anh", phone: "011111111", zalo: true },
   ],
 
   /* ---------- Bìa thiệp (màn hình "Mở thiệp") ----------
@@ -122,6 +122,7 @@ window.WEDDING = {
    *          Để trống "" nếu không muốn tự tạo QR.
    * qrImage: hoặc dùng ảnh QR có sẵn, vd "images/qr-nha-trai.png" (ưu tiên hơn bankBin). */
   gifts: {
+    showQR: false, // false = ẩn khung mã QR, chỉ hiện số tài khoản. Đổi thành true để hiện lại.
     intro: [
       "Xin gửi kèm số tài khoản dành cho quý khách không thể đến dự trực tiếp.",
       "Rất mong quý khách thông cảm và hiểu cho.",

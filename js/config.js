@@ -122,6 +122,7 @@ window.WEDDING = {
    *          Để trống "" nếu không muốn tự tạo QR.
    * qrImage: hoặc dùng ảnh QR có sẵn, vd "images/qr-nha-trai.png" (ưu tiên hơn bankBin). */
   gifts: {
+    show: false,   // false = ẩn cả phần "Gửi gắm yêu thương" (số tài khoản). Đổi thành true để hiện lại.
     showQR: false, // false = ẩn khung mã QR, chỉ hiện số tài khoản. Đổi thành true để hiện lại.
     intro: [
       "Xin gửi kèm số tài khoản dành cho quý khách không thể đến dự trực tiếp.",

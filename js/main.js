@@ -292,6 +292,7 @@
 
   function renderGifts() {
     const g = C.gifts;
+    if (!g || g.show === false) return "";
     const items = g.accounts.map((a, i) => {
       const qr = a.qrImage ||
         (a.bankBin && a.number

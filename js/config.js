@@ -139,6 +139,7 @@ window.WEDDING = {
   rsvp: {
     endpoint: "https://script.google.com/macros/s/AKfycbyWVmFnSQ_Uosoj9nqlIdzp41pimxqfIYNMqBjSZcFy27t0LhaMVWny5a3eSukPrAc2EA/exec",
     deadline: "", // vd "10/01/2027" – hiện dòng "Vui lòng xác nhận trước ngày ..."
+    maxWishes: 10, // số lời chúc mới nhất chạy trên thiệp
   },
 
   /* ---------- Lời cảm ơn cuối thiệp ---------- */

@@ -959,24 +959,58 @@ textarea.input { min-height: 92px; resize: vertical; }
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid var(--line);
 }
-.wishes__list {
-  max-height: 380px;
-  margin-top: 18px;
-  overflow-y: auto;
-  text-align: left;
-  scrollbar-width: thin;
+.wishes__count {
+  margin: 20px 0 8px;
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--red);
 }
+.wishes__count:empty { display: none; }
+.wishes__viewport {
+  position: relative;
+  max-height: 312px;
+  overflow: hidden;
+  text-align: left;
+  outline: none;
+}
+.wishes__viewport.is-scrolling {
+  height: 312px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 40px), transparent 100%);
+}
+.wishes__track { display: flow-root; padding: 0 4px; }
+.wishes__track.is-running { animation: wish-roll linear infinite; animation-delay: 1.5s; } /* đứng yên 1,5s để đọc lời chúc đầu */
+.wishes__viewport:hover .wishes__track,
+.wishes__viewport:focus-within .wishes__track { animation-play-state: paused; }
+@keyframes wish-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 .wish {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: start;
   margin-bottom: 10px;
   padding: 12px 14px;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 4px 14px rgba(92, 11, 15, 0.06);
-  animation: fade 0.4s;
 }
+.wish.is-new { box-shadow: 0 0 0 2px rgba(139, 46, 46, 0.3), 0 4px 14px rgba(92, 11, 15, 0.08); animation: wish-pop 0.6s ease; }
+@keyframes wish-pop { from { opacity: 0; transform: translateY(-8px) scale(0.97); } }
+.wish__avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+.wish p { margin: 0; }
 .wish__name { margin: 0; font-weight: 600; font-size: 14px; color: var(--red); }
 .wish__msg { margin: 2px 0 0; font-size: 14px; line-height: 1.6; color: #4c4440; white-space: pre-line; word-break: break-word; }
-.wishes__empty { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); text-align: center; }
+.wishes__empty { margin: 18px 0 0; font-size: 13.5px; color: var(--muted); text-align: center; }
 .demo-note {
   margin: 12px auto 0;
   max-width: 340px;
@@ -1072,6 +1106,7 @@ textarea.input { min-height: 92px; resize: vertical; }
 .truelove__oval.reveal-zoom.is-in { transform: translate(-50%, -50%) rotate(32deg); }
 
 @media (prefers-reduced-motion: reduce) {
+  .wishes__viewport { overflow-y: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .reveal, .reveal-zoom { opacity: 1; transform: none; }
 }

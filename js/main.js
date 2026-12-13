@@ -347,7 +347,12 @@
           <div class="field"><textarea class="input" name="message" maxlength="500" placeholder="Gửi lời chúc đến cô dâu chú rể..." required></textarea></div>
           <button class="btn-red" type="submit">Gửi lời chúc</button>
         </form>
-        <div class="wishes__list" id="wish-list" aria-live="polite"></div>
+        <div class="wishes__board" aria-live="polite">
+          <p class="wishes__count" id="wish-count"></p>
+          <div class="wishes__viewport" id="wish-viewport" tabindex="0" aria-label="Lời chúc của khách mời">
+            <div class="wishes__track" id="wish-track"></div>
+          </div>
+        </div>
         ${demoNote()}
       </div>`, { leaves: true });
   }
@@ -500,36 +505,85 @@
     await fetch(C.rsvp.endpoint, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) });
   }
 
-  function wishItem(w) {
+  /* ---------- Sổ lưu bút: băng lời chúc chạy dọc ---------- */
+  const MAX_WISHES = C.rsvp.maxWishes || 10;
+  const AVATAR_COLORS = ["#8b2e2e", "#b0706a", "#b8893f", "#6d0b10", "#a2291d", "#7a4b3a"];
+  let wishesData = [];
+
+  function wishItem(w, isNew = false) {
     const div = document.createElement("div");
-    div.className = "wish";
+    div.className = "wish" + (isNew ? " is-new" : "");
+    const name = String(w.name || "").trim();
+    const av = document.createElement("span");
+    av.className = "wish__avatar";
+    av.textContent = ([...name][0] || "♥").toUpperCase();
+    av.style.background = AVATAR_COLORS[[...name].reduce((h, ch) => h + ch.codePointAt(0), 0) % AVATAR_COLORS.length];
+    const body = document.createElement("div");
     const n = document.createElement("p");
     n.className = "wish__name";
-    n.textContent = w.name;
+    n.textContent = name;
     const m = document.createElement("p");
     m.className = "wish__msg";
     m.textContent = w.message;
-    div.append(n, m);
+    body.append(n, m);
+    div.append(av, body);
     return div;
   }
 
+  function drawWishes(highlightFirst = false) {
+    const vp = $("#wish-viewport"), track = $("#wish-track"), count = $("#wish-count");
+    track.classList.remove("is-running");
+    track.style.animationDuration = "";
+    vp.classList.remove("is-scrolling");
+    track.replaceChildren();
+    if (!wishesData.length) {
+      count.textContent = "";
+      track.innerHTML = '<p class="wishes__empty">Hãy là người đầu tiên gửi lời chúc nhé ♥</p>';
+      return;
+    }
+    count.textContent = `♥ ${wishesData.length >= 200 ? "200+" : wishesData.length} lời chúc`;
+    const shown = wishesData.slice(0, MAX_WISHES);
+    shown.forEach((w, i) => track.appendChild(wishItem(w, highlightFirst && i === 0)));
+
+    // Chỉ chạy khi nội dung cao hơn khung: nhân đôi danh sách để chạy vòng liền mạch
+    requestAnimationFrame(() => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (track.scrollHeight <= vp.clientHeight + 4) return;
+      shown.forEach((w) => {
+        const copy = wishItem(w);
+        copy.setAttribute("aria-hidden", "true");
+        track.appendChild(copy);
+      });
+      const half = track.scrollHeight / 2;
+      track.style.animationDuration = `${Math.max(12, half / 24).toFixed(1)}s`; // ~24px mỗi giây
+      track.classList.add("is-running");
+      vp.classList.add("is-scrolling");
+    });
+  }
+
+  function addWish(w) {
+    wishesData.unshift({ name: w.name, message: w.message });
+    drawWishes(true);
+  }
+
   async function loadWishes() {
-    const list = $("#wish-list");
-    let wishes = [];
     try {
       if (C.rsvp.endpoint) {
         const res = await fetch(`${C.rsvp.endpoint}?action=wishes`);
-        wishes = (await res.json()).wishes || [];
-      } else wishes = localWishes();
+        wishesData = (await res.json()).wishes || [];
+      } else wishesData = localWishes();
     } catch (e) {
       console.warn("Không tải được lời chúc", e);
     }
-    list.innerHTML = "";
-    if (!wishes.length) {
-      list.innerHTML = '<p class="wishes__empty">Hãy là người đầu tiên gửi lời chúc nhé ♥</p>';
-      return;
-    }
-    wishes.forEach((w) => list.appendChild(wishItem(w)));
+    drawWishes();
+    document.fonts?.ready.then(() => drawWishes());
+    let lastW = innerWidth, t;
+    addEventListener("resize", () => {
+      if (innerWidth === lastW) return; // bỏ qua khi thanh địa chỉ mobile ẩn/hiện
+      lastW = innerWidth;
+      clearTimeout(t);
+      t = setTimeout(() => drawWishes(), 300);
+    });
   }
 
   function setupWishes() {
@@ -542,9 +596,7 @@
       btn.disabled = true;
       try {
         await send(data);
-        const list = $("#wish-list");
-        $(".wishes__empty", list)?.remove();
-        list.prepend(wishItem(data));
+        addWish(data);
         form.reset();
         toast("Cảm ơn lời chúc của bạn ♥");
       } catch {
@@ -615,11 +667,7 @@
               : "Cảm ơn bạn đã báo cho chúng mình. Mong sớm được gặp bạn!"}</p>
           </div>`;
         $(".modal__close", sheet).addEventListener("click", closeModal);
-        if (data.message) {
-          const list = $("#wish-list");
-          $(".wishes__empty", list)?.remove();
-          list.prepend(wishItem(data));
-        }
+        if (data.message) addWish(data);
       } catch {
         btn.disabled = false;
         btn.textContent = "Gửi xác nhận";
